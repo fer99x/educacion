@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscar en Excel GitHub</title>
+    <!-- Incluir SheetJS para procesar Excel -->
+    <script src="https://cdnjs.cloudflare.com"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #resultado { margin-top: 20px; padding: 10px; border: 1px solid #ccc; display: none; }
+    </style>
+</head>
+<body>
+
+    <h2>Buscar Registro</h2>
+    <input type="text" id="valorBusqueda" placeholder="Ingrese ID o Nombre...">
+    <button onclick="buscarRegistro()">Buscar</button>
+
+    <div id="resultado"></div>
+
+    <script>
+        // URL RAW del archivo en GitHub
+        const GITHUB_URL = 'URL_RAW_DE_TU_ARCHIVO_AQUI.xlsx';
+
+        async function buscarRegistro() {
+            const valor = document.getElementById('valorBusqueda').value;
+            const resultadoDiv = document.getElementById('resultado');
+            
+            if (!valor) { alert("Por favor ingrese un valor"); return; }
+
+            try {
+                // 1. Descargar el archivo Excel
+                const response = await fetch(GITHUB_URL);
+                const data = await response.arrayBuffer();
+                
+                // 2. Procesar el archivo con SheetJS
+                const workbook = XLSX.read(data, {type: 'array'});
+                const sheetName = workbook.SheetNames[0]; // Primera hoja
+                const worksheet = workbook.Sheets[sheetName];
+                const json = XLSX.utils.sheet_to_json(worksheet);
+
+                // 3. Buscar el registro (ajusta 'ID' al nombre de tu columna)
+                const registro = json.find(row => row['ID'] == valor);
+
+                // 4. Mostrar resultado
+                if (registro) {
+                    resultadoDiv.style.display = 'block';
+                    resultadoDiv.innerHTML = `<strong>Encontrado:</strong> <pre>${JSON.stringify(registro, null, 2)}</pre>`;
+                } else {
+                    resultadoDiv.style.display = 'block';
+                    resultadoDiv.innerHTML = "No se encontraron resultados.";
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Error al buscar el registro");
+            }
+        }
+    </script>
+</body>
+</html>
